@@ -1,25 +1,39 @@
 # Travel Search Widget
 
-React 16.12 component allowing selection of Flights, Stays, or Packages, and entry of trip details. Uses roving tabindex and ARIA attributes to allow keyboard navigation between the 3 tabs and associated controls, mid-day base date calculations, and traveler count bounds. An id prefix may be supplied to avoid clashes of ARIA attributes if more than one instance of the component is used on a page.
+A set of 3 tabs (Flights, Stays, Packages) to search for and book travel, built using React 16.12. All state is managed using `useReducer`; no other libraries are used. Tabs are keyboard navigable, following the WAI-ARIA roving `tabIndex` pattern, with support for `ArrowLeft`, `ArrowRight`, `Home` and `End` keys. All ARIA attributes will optionally take an `idPrefix`, allowing more than one set of components on a page.
 
-## Quick Start
+```text
+╭─────────────────────────────────────────────────────────────────────────╮
+│ SearchWidget (idPrefix="sw")                                            │
+╰──┬──────────────────────────────────────────────────────────────────────╯
+   │
+   ├──╭───────────────────────────────────────────────────────────────────╮
+   │  │ Tabs (ARIA tablist, roving tabIndex: ArrowLeft/Right, Home/End)   │
+   │  │  [ Flights ]   [ Stays ]   [ Packages ]  ──▶  SET_ACTIVE_TAB      │
+   │  ╰───────────────────────────────────────────────────────────────────╯
+   │
+   ├──╭───────────────────────────────────────────────────────────────────╮
+   │  │ TabPanel + TripSearchForm                                         │
+   │  │  ├── LocationCombobox (ARIA listbox filter, SWAP_LOCATIONS)       │
+   │  │  ├── Date Inputs (dateUtils.js mid-day local base dates)          │
+   │  │  └── TravelerCounter (bounds: 1..9 total travelers)               │
+   │  ╰──┬────────────────────────────────────────────────────────────────╯
+   │     │ dispatch(ActionTypes.*)
+   │     ▼
+   └──╭───────────────────────────────────────────────────────────────────╮
+      │ useReducer(widgetReducer) -- src/store/widgetStore.js             │
+      │  └── validateSearchState() -> errors{} OR lastSubmittedSearch     │
+      ╰───────────────────────────────────────────────────────────────────╯
+```
+
+## Date handling & local dev
+
+Check in and return times default to midday, to avoid issues with DST changing the date out by 1 day. The number of passengers can be set to any value from 1 to 9.
+
+Tests can be run using Jest, or the components viewed locally via `webpack-dev-server`:
 
 ```bash
 npm install
 npm test
-npm run build
 npm start
 ```
-
-## Scripts
-
-| Script | Command |
-| --- | --- |
-| `npm start` | `webpack-dev-server --mode development --open` |
-| `npm run build` | `webpack --mode production` |
-| `npm test` | `jest` |
-| `npm run test:watch` | `jest --watch` |
-
-## License
-
-MIT
